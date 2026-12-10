@@ -311,7 +311,7 @@ function retry(msg) {   // 잠깐 끊김 → 같은 방에 다시 들어감 (문
 function gotHost(d) {
   if (!d || typeof d !== "object") return;
   if (d.t === "welcome") {
-    if (d.game !== "raid") { location.replace("https://envan-k.github.io/racer/demos/racer.html?room=" + code); return; }   // 레이싱 수업 방이면 레이싱으로
+    if (d.game !== "raid") { location.replace((d.game === "town" ? "https://envan-k.github.io/village/?room=" : "https://envan-k.github.io/racer/demos/racer.html?room=") + code); return; }   // 레이싱 수업 방이면 레이싱으로
     alive = true; tries = 0; $("status").textContent = ""; sessionStorage.setItem("raid:room", code);
     useRoom(d); upd(d); hostSend(bundle());
     if (d.rn && S.rn !== d.rn) { const sv = JSON.parse(sessionStorage.getItem("raid:me") || "null"); S.rn = d.rn; if (sv && sv.rn === d.rn) S.me = sv.me; }   // 새로 고쳐도 이번 판 내 기록 이어서

@@ -658,12 +658,16 @@ const setName = () => { const s = SETS.find(x => x.id === cfg.set); return s ? `
 // ───────────────── 방 (PeerJS: 레이싱과 같은 방 번호 체계) ─────────────────
 const room = { peer: null, code: "", phase: "off", err: "" };
 const conns = new Map();   // 연결 id → { id, pid, name, emoji, grade, conn }
+// 마을(배움 마을 TV)이 "지금 열린 레이싱·레이드 방"을 알 수 있게 같은 브라우저 저장 공간에 적어 둠 (20초마다 살아 있다고 표시)
+function markRoom(k, code) { try { const r = JSON.parse(localStorage.getItem("edu:rooms") || "{}"); if (code) r[k] = { code, at: Date.now() }; else delete r[k]; localStorage.setItem("edu:rooms", JSON.stringify(r)); } catch (e) {} }
+setInterval(() => { if (room.phase === "open" && room.code) markRoom("raid", room.code); }, 20000);
+addEventListener("pagehide", () => markRoom("raid", null));
 async function openRoom(tries = 0) {
   room.phase = "connecting"; room.err = ""; paint();
   let Peer; try { Peer = (await import("https://cdn.jsdelivr.net/npm/peerjs@1.5.4/+esm")).Peer; } catch (e) { room.phase = "off"; room.err = "연결 도구를 불러오지 못했어요 (인터넷 확인)"; return paint(); }
   const keep = sessionStorage.getItem("raid:code"), code = keep && tries < 4 ? keep : String(1000 + Math.floor(Math.random() * 9000));
   const peer = room.peer = new Peer(PREFIX + code, { debug: 0 });
-  peer.on("open", () => { room.code = code; room.phase = "open"; sessionStorage.setItem("raid:code", code); paint(); });
+  peer.on("open", () => { room.code = code; room.phase = "open"; sessionStorage.setItem("raid:code", code); markRoom("raid", code); paint(); });
   peer.on("connection", conn => { conn.on("data", d => onData(conn, d)); conn.on("close", () => drop(conn.peer)); conn.on("error", () => drop(conn.peer)); });
   peer.on("error", e => {
     if (e.type === "unavailable-id" && tries < 8) { peer.destroy(); setTimeout(() => openRoom(tries + 1), keep && tries < 4 ? 1500 : 0); return; }
@@ -673,7 +677,7 @@ async function openRoom(tries = 0) {
 }
 function closeRoom() {
   if (!confirm("레이드 방을 닫을까요? 들어온 학생들의 연결이 끊겨요.")) return;
-  sessionStorage.removeItem("raid:code"); castAll({ t: "bye" });
+  sessionStorage.removeItem("raid:code"); markRoom("raid", null); castAll({ t: "bye" });
   const pr = room.peer; setTimeout(() => { try { pr.destroy(); } catch (e) {} }, 400);
   room.peer = null; room.phase = "off"; room.code = ""; conns.clear(); [...slots].forEach(removeSlot); paint();
 }
