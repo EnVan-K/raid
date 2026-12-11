@@ -310,6 +310,7 @@ function retry(msg) {   // 잠깐 끊김 → 같은 방에 다시 들어감 (문
 }
 function gotHost(d) {
   if (!d || typeof d !== "object") return;
+  if (d && d.t === "renum") { window.RacerProfile.applyRenum(PLAYER, d); return; }   // 같은 별명의 다른 친구가 있어 숫자만 바뀜
   if (d.t === "welcome") {
     if (d.game !== "raid") { location.replace((d.game === "town" ? "https://envan-k.github.io/village/?room=" : "https://envan-k.github.io/racer/demos/racer.html?room=") + code); return; }   // 레이싱 수업 방이면 레이싱으로
     alive = true; tries = 0; $("status").textContent = ""; sessionStorage.setItem("raid:room", code);

@@ -703,6 +703,8 @@ function onData(conn, d) {
     for (const o of conns.values()) if (o.pid === pid && o.id !== conn.peer) { send(o.conn, { t: "dup" }); const oc = o.conn; setTimeout(() => { try { oc.close(); } catch (e) {} }, 300); conns.delete(o.id); }   // 같은 별명이 다시 들어옴(새로 고침·다른 기기) → 예전 연결은 끝냄
     if (!slots.some(s => s.pid === pid) && slots.length >= MAX) { send(conn, { t: "full", max: MAX }); setTimeout(() => conn.close(), 500); return; }
     let name = clean(d.name || "친구").slice(0, 14);
+    const cl = RP.host && RP.host.clash(loadVault(), pid, name, slots);   // 보관함·방에 같은 별명의 다른 학생 → 숫자만 바꾸게
+    if (cl) { name = cl.name; send(conn, { t: "renum", num: cl.num, name: cl.name }); }
     if (slots.some(s => s.pid !== pid && s.name === name)) name = name + "·" + (2 + slots.filter(s => s.pid !== pid && s.name.startsWith(name)).length);
     const kk = { id: conn.peer, pid, name, emoji: String(d.emoji || "🙂").slice(0, 4), grade: +d.grade || 0, conn };
     conns.set(conn.peer, kk); addSlot(kk);
@@ -710,12 +712,8 @@ function onData(conn, d) {
   }
   else if (d.t === "ans" && k) gotAns(k, d);
   else if (d.t === "bundle") gotBundle(d);
-  else if (d.t === "vlist") { const vault = loadVault(); send(conn, { t: "vlist", list: Object.values(vault).filter(v => v.meta).map(v => ({ pid: v.pid, nick: RP.nick(v.meta), emoji: RP.emojiOf(v.meta.ani), grade: v.meta.grade, reset: !!v.reset })) }); }
-  else if (d.t === "restore") {
-    const v = loadVault()[d.pid]; conn.bad = conn.bad || 0;
-    if (v && v.meta && conn.bad < 6 && (v.reset || (d.ph && d.ph === v.meta.pin))) send(conn, { t: "bundle", meta: v.meta, data: v.data || {}, reset: !!v.reset });
-    else { conn.bad++; send(conn, { t: "denied" }); }
-  }
+  else if (d.t === "vlist") send(conn, { t: "vlist", list: RP.host.vlist(loadVault()) });
+  else if (d.t === "restore") { const vault = loadVault(), r = RP.host.restore(vault, d, conn); try { localStorage.setItem("class:vault", JSON.stringify(vault)); } catch (e) {} send(conn, r); }
 }
 // 학급 보관함(수업 진행 화면과 같은 저장 공간): 학생 기록 묶음을 별명별로 보관
 const loadVault = () => Store.load("class:vault", {});
@@ -723,7 +721,7 @@ function gotBundle(d) {
   if (!d.pid || !d.meta || d.meta.id !== d.pid) return;
   const vault = loadVault(), old = vault[d.pid];
   const reset = old && old.reset && d.meta.pin === old.meta.pin;
-  vault[d.pid] = { pid: d.pid, meta: d.meta, data: d.data || {}, at: d.at || Date.now(), reset: !!reset };
+  vault[d.pid] = RP.host.keep(old, { pid: d.pid, meta: d.meta, data: d.data || {}, at: d.at || Date.now(), reset: !!reset });
   try { localStorage.setItem("class:vault", JSON.stringify(vault)); } catch (e) {}
 }
 
