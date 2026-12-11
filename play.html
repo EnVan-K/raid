@@ -87,6 +87,7 @@
 <div id="ko"><div><div class="big">😵</div>골렘의 공격에 모두 잠깐 기절!<br><span style="font-size:1.1rem">곧 다시 일어나요… <b id="koN">6</b></span></div></div>
 <script src="common.js"></script>
 <script src="racer-profile.js"></script>
+<script src="wallet.js"></script>
 <script src="qformat.js"></script>
 <script src="questions.js"></script>
 <script type="module">
@@ -135,9 +136,8 @@ const negOK = () => RULE.neg === "off" ? false : RULE.neg === "on" ? true : grad
 const CPS = [5, 3, 4, 5, 6, 7, 8];   // 학년별 1초에 읽는 글자 수 (레이싱과 같음)
 
 // 기록: 코인(레이싱 차고에서 씀) · 마스터 날짜
-const coinsAdd = (n, q) => { if (PREVIEW) return; const p = Store.load(NS + "profile", null) || {}; p.coins = (p.coins || 0) + n;
-  if (q) { const qd = p.qdays = p.qdays || {}, dd = qd[q.id] = qd[q.id] || [], td = new Date().toDateString(); if (!dd.includes(td)) { dd.push(td); if (dd.length > 3) dd.shift(); } }
-  Store.save(NS + "profile", p); };
+const W = window.Wallet(NS, "raid");   // 모든 게임이 같이 쓰는 공용 지갑
+const coinsAdd = (q, review) => PREVIEW ? (review ? 20 : 10) : W.answer(q, { review });
 function bundle() {
   const data = {}; try { for (const k of Object.keys(localStorage)) if (k.startsWith(NS)) data[k.slice(NS.length)] = localStorage.getItem(k); } catch (e) {}
   return { t: "bundle", pid: PLAYER.id, meta: Store.load("demo-racer:players", []).find(p => p.id === PLAYER.id) || null, data, at: Date.now() };
@@ -259,7 +259,7 @@ function answer(v, why) {
   const cd = engine.card(q.id), review = cd.box === 1 && cd.wrong > 0;   // 전에 틀렸던 문제인가?
   if (!PREVIEW) engine.record(q, ok);
   const fast = ok && t <= Q.read + 3;
-  S.me.n++; if (ok) { S.me.right++; S.me.combo++; S.me.best = Math.max(S.me.best, S.me.combo); if (review) S.me.rev++; const c = review ? 20 : 10; S.me.coins += c; coinsAdd(c, q); } else S.me.combo = 0;
+  S.me.n++; if (ok) { S.me.right++; S.me.combo++; S.me.best = Math.max(S.me.best, S.me.combo); if (review) S.me.rev++; S.me.coins += coinsAdd(q, review); } else S.me.combo = 0;
   saveMe();
   hostSend({ t: "ans", ok: ok ? 1 : 0, fast: fast ? 1 : 0, review: ok && review ? 1 : 0, it: [String(q.id), q.q, ansText(q), ok ? 1 : 0, String(chose || "").slice(0, 40), Q.play] });
   renderQ();
