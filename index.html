@@ -663,6 +663,7 @@ function markRoom(k, code) { try { const r = JSON.parse(localStorage.getItem("ed
 setInterval(() => { if (room.phase === "open" && room.code) markRoom("raid", room.code); }, 20000);
 addEventListener("pagehide", () => markRoom("raid", null));
 async function openRoom(tries = 0) {
+  window.KeepAwake && KeepAwake.on();
   room.phase = "connecting"; room.err = ""; paint();
   let Peer; try { Peer = (await import("https://cdn.jsdelivr.net/npm/peerjs@1.5.4/+esm")).Peer; } catch (e) { room.phase = "off"; room.err = "연결 도구를 불러오지 못했어요 (인터넷 확인)"; return paint(); }
   const keep = sessionStorage.getItem("raid:code"), code = keep && tries < 4 ? keep : String(1000 + Math.floor(Math.random() * 9000));
@@ -677,6 +678,7 @@ async function openRoom(tries = 0) {
 }
 function closeRoom() {
   if (!confirm("레이드 방을 닫을까요? 들어온 학생들의 연결이 끊겨요.")) return;
+  window.KeepAwake && KeepAwake.off();
   sessionStorage.removeItem("raid:code"); markRoom("raid", null); castAll({ t: "bye" });
   const pr = room.peer; setTimeout(() => { try { pr.destroy(); } catch (e) {} }, 400);
   room.peer = null; room.phase = "off"; room.code = ""; conns.clear(); [...slots].forEach(removeSlot); paint();
