@@ -326,7 +326,8 @@ function gotHost(d) {
   else if (d.t === "slam") { fly(d.ok ? "🛡️ 방패로 막았어요!" : "💥 앗, 맞았어요!", d.ok ? "heal" : "small"); }
   else if (d.t === "ko") { S.ko = +d.sec || 6; topHud(); clearTimeout(Q.nextT); Speech.stop(); }
   else if (d.t === "up") { S.ko = 0; topHud(); fly("💪 다시 일어났어요!", "heal"); if (S.view !== "q" || Q.answered || !Q.q) nextQ(); else Q.t0 = now(); }
-  else if (d.t === "end") { S.phase = "end"; S.end = d; S.ch = null; S.hp = d.win ? 0 : Math.round(S.max * (+d.pct || 0) / 100); clearTimeout(Q.nextT); Speech.stop(); S.view = "end"; S.ko = 0; render(); topHud(); hostSend(bundle()); }
+  else if (d.t === "end") { if (d.win && !PREVIEW && window.Wallet.bag && window.Wallet.bag(NS).add("raid:win", "🐉", "보스 레이드 승리 트로피", "raid")) setTimeout(() => window.Wallet.trophyToast("🐉", "보스 레이드 승리 트로피"), 800);   // 🏆 보물 가방
+    S.phase = "end"; S.end = d; S.ch = null; S.hp = d.win ? 0 : Math.round(S.max * (+d.pct || 0) / 100); clearTimeout(Q.nextT); Speech.stop(); S.view = "end"; S.ko = 0; render(); topHud(); hostSend(bundle()); }
   else if (d.t === "lobby") { S.phase = "setup"; S.view = "wait"; S.ch = null; render(); topHud(); }
   else if (d.t === "dup") { alive = false; sessionStorage.removeItem("raid:room"); clearTimeout(Q.nextT); S.err = "같은 별명이 다른 화면에서 들어와서 이 화면은 나왔어요"; S.view = "closed"; render(); topHud(); try { peer.destroy(); } catch (e) {} }
   else if (d.t === "full") { fail(`방이 꽉 찼어요 (최대 ${d.max || 30}명)`); }
