@@ -780,7 +780,7 @@ function saveRaid() {
   const rows = [...game.per.values()].map(s => ({ pid: s.pid, name: s.name, grade: s.grade, ft: 0, cut: true, right: s.right, n: s.n, items: s.items.slice(0, 60) }));
   if (!rows.length) return;
   const today = new Date().toDateString();
-  let R = Store.load("class:results", null); if (!R || R.day !== today) R = { day: today, races: [], kids: {}, qs: {} };
+  let R = (window.Game.classResults ? window.Game.classResults() : ((R0 => R0 && R0.day === today ? R0 : { day: today, races: [], kids: {}, qs: {} })(Store.load("class:results", null))));
   if (R.races.some(r => r.rn === game.rn)) return;
   const rec = { rn: game.rn, raid: true, win: game.win, at: game.at, track: "raid", set: game.set, rows };
   R.races.push(rec);
