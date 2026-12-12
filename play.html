@@ -95,7 +95,7 @@ const { QuizEngine, Store } = window.Game, QF = window.QF;
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const clean = t => String(t ?? "").replace(/</g, "＜").replace(/>/g, "＞").trim();
-const PREFIX = "jdracer-kr-";
+const PREFIX = "jdracer-kr-", HUB_URL = "https://envan-k.github.io/portfolio/";   // 📒 나의 배움 포트폴리오(통합 홈) — 올릴 때 새 주소로 바뀜
 // 주소: ?room=1234 (선생님 TV의 QR) · ?preview (선생님이 학생 화면 모양만 미리 봄)
 const URLQ = new URLSearchParams(location.search), PREVIEW = URLQ.has("preview");
 let code = (URLQ.get("room") || "").replace(/\D/g, "").slice(0, 4);
@@ -164,7 +164,7 @@ function render() {
       <p><input class="codeIn" id="code" inputmode="numeric" maxlength="4" placeholder="0000" value="${esc(code)}"></p>
       <p><button class="btn2 primary" id="join" style="font-size:1.15rem;padding:12px 28px">🚪 들어가기</button></p>
       ${S.err ? `<div class="err">⚠️ ${esc(S.err)}</div>` : ""}
-      <p style="margin-top:14px">${meTag()} ${PREVIEW ? "" : `<button class="btn2" id="who" style="padding:5px 10px;font-size:.85rem">다른 별명</button>`}</p></div>`;
+      <p style="margin-top:14px">${meTag()} ${PREVIEW ? "" : `<button class="btn2" id="who" style="padding:5px 10px;font-size:.85rem">다른 별명</button> <a class="btn2" href="${HUB_URL}" style="padding:5px 10px;font-size:.85rem;text-decoration:none">📒 내 포트폴리오</a>`}</p></div>`;
     $("join").onclick = () => { const c = $("code").value.replace(/\D/g, ""); if (c.length !== 4) { $("code").focus(); S.err = "방 번호 4자리를 적어 주세요"; return render(); } code = c; connect(); };
     $("code").onkeydown = e => { if (e.key === "Enter") $("join").click(); };
     const w = $("who"); if (w) w.onclick = () => window.RacerProfile.switchUser();
